@@ -1,0 +1,183 @@
+* {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: var(--bg-gradient);
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        overflow: hidden;
+        color: var(--text-main);
+    }
+
+    #container {
+        background: var(--soft-white);
+        padding: 3rem 2rem;
+        border-radius: 30px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        width: 90%;
+        max-width: 450px;
+        text-align: center;
+        position: relative;
+        z-index: 10;
+        transition: all 0.5s ease;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        line-height: 1.4;
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-box {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        min-height: 50px;
+        position: relative;
+    }
+
+    button {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    #primary-btn {
+        background: var(--accent-pink);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+    }
+
+    #primary-btn:hover {
+        transform: scale(1.05);
+        background: #ff3357;
+    }
+
+    #no-btn {
+        background: #f1f1f1;
+        color: #888;
+        position: relative;
+    }
+
+    .heart-float {
+        position: absolute;
+        font-size: 20px;
+        pointer-events: none;
+        animation: floatUp 4s linear forwards;
+        z-index: 1;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+
+    .celebration {
+        font-size: 2rem;
+        color: var(--accent-pink);
+        font-weight: bold;
+    }
+
+    .fade-out { opacity: 0; transform: translateY(-20px); }
+    .fade-in { opacity: 1; transform: translateY(0); }
+    .hidden { display: none; }
+</style>
+</head> <body>
+
+<div id="container">
+    <h1 id="question-text">Hi there... I have a few things to ask you.</h1>
+    <div class="btn-box" id="action-area">
+        <button id="primary-btn">Start</button>
+        <button id="no-btn" class="hidden">No</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "Do you ever think about how lucky I am to know you?",
+        "Is it true that your smile is actually my favorite view?",
+        "Are you trying to be this cute, or does it just happen?",
+        "Can you handle me being a little bit extra today?",
+        "Do you realize how much space you take up in my head?",
+        "You aren't planning on going anywhere, right?",
+        "What if I told you that you're pretty much perfect?",
+        "Ready for something a bit more serious?",
+        "Like... really serious?",
+        "Deep breath?",
+        "Will you be my Valentine?"
+    ];
+
+    let currentIdx = -1;
+    const textEl = document.getElementById('question-text');
+    const mainBtn = document.getElementById('primary-btn');
+    const noBtn = document.getElementById('no-btn');
+    const container = document.getElementById('container');
+
+    function updateText(newText) {
+        textEl.classList.add('fade-out');
+        setTimeout(() => {
+            textEl.innerText = newText;
+            textEl.classList.remove('fade-out');
+            textEl.classList.add('fade-in');
+        }, 300);
+    }
+
+    mainBtn.addEventListener('click', () => {
+        currentIdx++;
+        
+        if (currentIdx < questions.length) {
+            updateText(questions[currentIdx]);
+            mainBtn.innerText = "Next";
+
+            if (questions[currentIdx] === "Will you be my Valentine?") {
+                mainBtn.innerText = "Yes";
+                noBtn.classList.remove('hidden');
+            }
+        } else {
+            // Success state
+            document.getElementById('action-area').classList.add('hidden');
+            updateText("You are my STINKYY 🥺❤️");
+            textEl.classList.add('celebration');
+            setInterval(spawnHeart, 300);
+        }
+    });
+
+    const moveNo = () => {
+        const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+        const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+    };
+
+    noBtn.addEventListener('mouseover', moveNo);
+    noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNo(); });
+
+    function spawnHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart-float');
+        heart.innerHTML = ['❤️', '💖', '💝', '✨', '🌸'][Math.floor(Math.random() * 5)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.top = '100vh';
+        heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }
+
+    // Ambient hearts
+    setInterval(spawnHeart, 1500);
+</script>
